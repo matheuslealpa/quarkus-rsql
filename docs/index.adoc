@@ -12,7 +12,7 @@ For Quarkus 3, use the 1.x line:
 |===
 |quarkus-rsql |Quarkus |Java
 
-|2.x (unreleased, `master`)
+|2.x
 |4.x
 |21+
 
@@ -29,14 +29,14 @@ For Quarkus 3, use the 1.x line:
 |17+
 |===
 
-Add the `io.github.matheuslealpa:quarkus-rsql` dependency to your build file, with the version that matches your Quarkus version in the table above, such as `1.2.0` for Quarkus 3.
+Add the `io.github.matheuslealpa:quarkus-rsql` dependency to your build file, with the version that matches your Quarkus version in the table above, such as `2.0.0` for Quarkus 4 or `1.2.0` for Quarkus 3.
 
 With Maven, add the following to your `pom.xml`:
 
 [source,xml]
 ----
 <properties>
-    <quarkus-rsql.version>1.2.0</quarkus-rsql.version>
+    <quarkus-rsql.version>2.0.0</quarkus-rsql.version>
 </properties>
 
 <dependency>
@@ -46,7 +46,7 @@ With Maven, add the following to your `pom.xml`:
 </dependency>
 ----
 
-With Gradle, set `quarkusRsqlVersion=1.2.0` in your `gradle.properties` and add the following to your `build.gradle`:
+With Gradle, set `quarkusRsqlVersion=2.0.0` in your `gradle.properties` and add the following to your `build.gradle`:
 
 [source,gradle]
 ----

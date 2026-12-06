@@ -36,7 +36,7 @@ These are the requirements of the 2.x line. For Quarkus 3, use the 1.x line, see
 
 | quarkus-rsql               | Quarkus       | Java |
 |----------------------------|---------------|------|
-| 2.x (unreleased, `master`) | 4.x           | 21+  |
+| 2.x                        | 4.x           | 21+  |
 | 1.2.x                      | 3.27+ (3.x)   | 17+  |
 | 1.0.2 – 1.1.x              | 3.27+ (3.x)   | 17+  |
 | 1.0.0 – 1.0.1              | 3.40          | 17+  |
@@ -45,11 +45,11 @@ Version 1.2.0 also runs on Quarkus 4.0 with Java 21, but 2.x is the line maintai
 
 ## Installation
 
-Set `quarkus-rsql.version` to the version that matches your Quarkus version in the table above, such as `1.2.0` for Quarkus 3.
+Set `quarkus-rsql.version` to the version that matches your Quarkus version in the table above, such as `2.0.0` for Quarkus 4 or `1.2.0` for Quarkus 3.
 
 ```xml
 <properties>
-    <quarkus-rsql.version>1.2.0</quarkus-rsql.version>
+    <quarkus-rsql.version>2.0.0</quarkus-rsql.version>
 </properties>
 
 <dependency>

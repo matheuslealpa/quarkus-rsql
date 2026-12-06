@@ -3,6 +3,7 @@
 [![CI](https://github.com/matheuslealpa/quarkus-rsql/actions/workflows/ci.yml/badge.svg)](https://github.com/matheuslealpa/quarkus-rsql/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.matheuslealpa/quarkus-rsql)](https://central.sonatype.com/artifact/io.github.matheuslealpa/quarkus-rsql)
 [![License](https://img.shields.io/github/license/matheuslealpa/quarkus-rsql)](https://github.com/matheuslealpa/quarkus-rsql/blob/master/LICENSE)
+[![Docs](https://img.shields.io/badge/docs-EN%20%7C%20PT--BR-blue)](https://matheuslealpa.github.io/quarkus-rsql/)
 ![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk)
 ![Quarkus](https://img.shields.io/badge/Quarkus-4.x-4695EB?logo=quarkus)
 
@@ -22,7 +23,7 @@ Selectors can be fields of the entity or paths through its associations, embedda
 Selectors must be persistent attributes of the entity, and values are always bound as parameters, so filters can't inject HQL.
 Hide sensitive attributes with `@RsqlIgnore`, or accept only some selectors with `Rsql.toQuery(filter, Fruit.class, Set.of("name", "farm.name"))`.
 Invalid filters are reported as `400 Bad Request` when Quarkus REST is present.
-Filters are bounded in length, depth, number of comparisons and `=in=` values, see the [documentation](docs/index.adoc#security).
+Filters are bounded in length, depth, number of comparisons and `=in=` values, see the [documentation](https://matheuslealpa.github.io/quarkus-rsql/#_security).
 
 ## Requirements
 
@@ -59,7 +60,7 @@ Set `quarkus-rsql.version` to the version that matches your Quarkus version in t
 </dependency>
 ```
 
-See the [documentation](docs/index.adoc) for details, also available in [Portuguese](docs/pt-br/index.adoc).
+See the [documentation](https://matheuslealpa.github.io/quarkus-rsql/) for details, also available in [Portuguese](https://matheuslealpa.github.io/quarkus-rsql/pt-br/).
 
 > **Status:** preview. Native mode works and has been tested with the [demo project](https://github.com/matheuslealpa/quarkus-rsql-demo), but isn't tested in CI yet.
 

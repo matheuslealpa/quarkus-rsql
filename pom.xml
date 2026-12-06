@@ -4,7 +4,7 @@
 
     <groupId>io.github.matheuslealpa</groupId>
     <artifactId>quarkus-rsql-parent</artifactId>
-    <version>1.2.0-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Quarkus RSQL - Parent</name>
     <description>Filter Hibernate ORM with Panache entities using RSQL query strings</description>
@@ -40,17 +40,17 @@
     </scm>
 
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <quarkus.version>3.40.1.2</quarkus.version>
+        <quarkus.version>4.0.1</quarkus.version>
         <rsql-parser.version>2.4.0</rsql-parser.version>
         <assertj.version>3.27.7</assertj.version>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
         <formatter-plugin.version>2.29.0</formatter-plugin.version>
         <impsort-plugin.version>1.13.0</impsort-plugin.version>
-        <quarkus-ide-config.version>4.0.0</quarkus-ide-config.version>
+        <quarkus-ide-config.version>4.0.1</quarkus-ide-config.version>
     </properties>
 
     <dependencyManagement>

@@ -5,7 +5,7 @@
     <parent>
         <groupId>io.github.matheuslealpa</groupId>
         <artifactId>quarkus-rsql-parent</artifactId>
-        <version>1.2.0-SNAPSHOT</version>
+        <version>2.0.0-SNAPSHOT</version>
     </parent>
     <artifactId>quarkus-rsql-integration-tests</artifactId>
     <name>Quarkus RSQL - Integration Tests</name>
@@ -31,6 +31,11 @@
             <groupId>io.github.matheuslealpa</groupId>
             <artifactId>quarkus-rsql</artifactId>
             <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.rest-assured</groupId>
@@ -75,37 +80,6 @@
     </build>
 
     <profiles>
-        <profile>
-            <id>junit</id>
-            <activation>
-                <property>
-                    <name>!legacy-junit</name>
-                </property>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-junit</artifactId>
-                    <scope>test</scope>
-                </dependency>
-            </dependencies>
-        </profile>
-        <!-- Até o Quarkus 3.30, os artefatos de teste têm o sufixo junit5. -->
-        <profile>
-            <id>legacy-junit</id>
-            <activation>
-                <property>
-                    <name>legacy-junit</name>
-                </property>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-junit5</artifactId>
-                    <scope>test</scope>
-                </dependency>
-            </dependencies>
-        </profile>
         <profile>
             <id>native-image</id>
             <activation>

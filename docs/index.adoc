@@ -1,5 +1,7 @@
 = Quarkus RSQL
 
+*English* | xref:pt-br/index.adoc[Português (Brasil)]
+
 This extension lets REST endpoints accept https://github.com/jirutka/rsql-parser[RSQL] filters, such as `name==Apple;weight=gt=100`, and turns them into Hibernate ORM queries.
 It works with Hibernate ORM with Panache and with plain HQL/JPQL.
 

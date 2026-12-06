@@ -59,7 +59,7 @@ Set `quarkus-rsql.version` to the version that matches your Quarkus version in t
 </dependency>
 ```
 
-See the [documentation](docs/index.adoc) for details.
+See the [documentation](docs/index.adoc) for details, also available in [Portuguese](docs/pt-br/index.adoc).
 
 > **Status:** preview. Native mode works and has been tested with the [demo project](https://github.com/matheuslealpa/quarkus-rsql-demo), but isn't tested in CI yet.
 

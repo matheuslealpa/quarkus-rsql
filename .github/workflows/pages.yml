@@ -1,0 +1,48 @@
+name: pages
+
+# Publica a documentação (docs/, em inglês e em pt-BR) no GitHub Pages.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: Instalar o Asciidoctor
+        run: sudo gem install --no-document asciidoctor rouge
+      - name: Gerar o site
+        run: >
+          asciidoctor --failure-level WARN -R docs -D _site
+          -a toc=left -a toclevels=3 -a sectanchors -a sectlinks
+          -a source-highlighter=rouge -a nofooter
+          docs/index.adoc docs/pt-br/index.adoc
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

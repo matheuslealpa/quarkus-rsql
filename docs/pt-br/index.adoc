@@ -1,0 +1,259 @@
+= Quarkus RSQL
+:lang: pt-BR
+:toc-title: Sumário
+
+xref:../index.adoc[English] | *Português (Brasil)*
+
+Esta extensão permite que endpoints REST aceitem filtros https://github.com/jirutka/rsql-parser[RSQL], como `name==Apple;weight=gt=100`, e os transforma em consultas do Hibernate ORM.
+Ela funciona com o Hibernate ORM com Panache e com HQL/JPQL puro.
+
+== Instalação
+
+A linha 2.x da extensão exige Java 21 ou superior e Quarkus 4.0 ou superior, e foi testada em Java 21 e 25 com o Quarkus 4.0.
+Para o Quarkus 3, use a linha 1.x:
+
+[cols="2,2,1"]
+|===
+|quarkus-rsql |Quarkus |Java
+
+|2.x
+|4.x
+|21+
+
+|1.2.x
+|3.27+ (3.x)
+|17+
+
+|1.0.2 – 1.1.x
+|3.27+ (3.x)
+|17+
+
+|1.0.0 – 1.0.1
+|3.40
+|17+
+|===
+
+Adicione a dependência `io.github.matheuslealpa:quarkus-rsql` ao seu arquivo de build, com a versão que corresponde à sua versão do Quarkus na tabela acima, como `2.0.0` para o Quarkus 4 ou `1.2.0` para o Quarkus 3.
+
+Com Maven, adicione o seguinte ao seu `pom.xml`:
+
+[source,xml]
+----
+<properties>
+    <quarkus-rsql.version>2.0.0</quarkus-rsql.version>
+</properties>
+
+<dependency>
+    <groupId>io.github.matheuslealpa</groupId>
+    <artifactId>quarkus-rsql</artifactId>
+    <version>${quarkus-rsql.version}</version>
+</dependency>
+----
+
+Com Gradle, defina `quarkusRsqlVersion=2.0.0` no seu `gradle.properties` e adicione o seguinte ao seu `build.gradle`:
+
+[source,gradle]
+----
+implementation("io.github.matheuslealpa:quarkus-rsql:${quarkusRsqlVersion}")
+----
+
+== Uso
+
+Traduza o filtro com `Rsql.toQuery` e passe o resultado para o Panache:
+
+[source,java]
+----
+@GET
+public List<Fruit> list(@QueryParam("filter") String filter) {
+    RsqlQuery query = Rsql.toQuery(filter, Fruit.class);
+    return Fruit.find(query.query(), query.parameters()).list();
+}
+----
+
+Um filtro `null` ou em branco corresponde a todas as entidades.
+
+A consulta gerada seleciona a entidade com o alias `r` (também disponível como `Rsql.ALIAS`), por exemplo `select r from Fruit r where r.name = :p0`.
+Use o alias para qualificar propriedades em outras cláusulas, como a ordenação:
+
+[source,java]
+----
+Fruit.find(query.query(), Sort.by(Rsql.ALIAS + ".name"), query.parameters()).list();
+----
+
+=== Parâmetros de filtro
+
+Receba o filtro como um `RsqlFilter` para convertê-lo diretamente de um parâmetro da requisição:
+
+[source,java]
+----
+@GET
+public List<Fruit> list(@QueryParam("filter") @DefaultValue("") RsqlFilter filter) {
+    RsqlQuery query = filter.toQuery(Fruit.class);
+    return Fruit.find(query.query(), query.parameters()).list();
+}
+----
+
+O filtro só é interpretado pelo `toQuery`, quando a entidade já é conhecida. Assim, um filtro inválido lança uma `RsqlException` em vez de falhar na conversão do parâmetro, que o REST reporta como `404 Not Found` para parâmetros de consulta.
+Use `@DefaultValue("")` para corresponder a todas as entidades quando o parâmetro não é enviado, pois o JAX-RS passa `null` nesse caso.
+
+=== Ordenação
+
+O RSQL só descreve filtros, então a ordenação é um parâmetro separado: uma lista de seletores separados por vírgula, cada um prefixado com `-` para ordenar de forma decrescente, como `-price,farm.name`.
+Passe-a junto com o filtro para obter uma consulta que termina com uma cláusula `order by`:
+
+[source,java]
+----
+@GET
+public List<Fruit> list(@QueryParam("filter") @DefaultValue("") RsqlFilter filter,
+        @QueryParam("sort") @DefaultValue("id") RsqlSort sort) {
+    RsqlQuery query = filter.toQuery(Fruit.class, sort);
+    return Fruit.find(query.query(), query.parameters()).list();
+}
+----
+
+Ou com strings, `Rsql.toQuery(filter, sort, Fruit.class)`.
+
+Os seletores da ordenação seguem as mesmas regras do filtro: precisam ser atributos persistentes, `@RsqlIgnore` e os seletores aceitos se aplicam, e as associações nos seus caminhos recebem join, uma única vez mesmo que o filtro também as use.
+Só propriedades básicas podem ser ordenadas, não as associações ou os embeddables em si.
+Como a consulta já está ordenada, não passe também um `Sort` para o Panache.
+
+A ordenação não tem sintaxe para `nulls first` ou `nulls last`, então os valores nulos ficam onde o banco de dados os coloca por padrão.
+O PostgreSQL e o Oracle os colocam por último na ordem crescente e primeiro na decrescente, enquanto o H2, o MySQL e o SQL Server fazem o contrário.
+Adicione um seletor que nunca é nulo, como `id`, ao final da ordenação para tornar a ordem estável.
+
+=== Caminhos aninhados
+
+Os seletores podem navegar por associações de valor único (`@ManyToOne`, `@OneToOne`) e embeddables (`@Embedded`), por exemplo `farm.name==Sunny` ou `farm.address.city==Lisboa`.
+
+As associações são unidas com left joins, então as entidades cuja associação é `null` ainda são encontradas pelas outras condições de um `or`: `farm.name==Sunny,name==Lime` também retorna as frutas sem fazenda chamadas `Lime`.
+Uma associação usada mais de uma vez em um filtro recebe join só uma vez, exceto dentro de coleções, onde cada comparação faz o seu próprio (veja abaixo).
+
+=== Coleções
+
+Os seletores também podem passar por coleções (`@OneToMany`, `@ManyToMany`, `@ElementCollection`) e comparar diretamente os elementos de uma coleção de valores básicos: `fruits.name==Apple` encontra as fazendas com alguma fruta chamada Apple, e `tags==fresh` as frutas com alguma tag `fresh`.
+
+Cada comparação é traduzida para uma subconsulta correlacionada (`exists`), então a entidade nunca é duplicada e o resultado pode ser paginado e ordenado normalmente.
+Isso resulta na seguinte semântica:
+
+* `tags==fresh;tags==promo` encontra as entidades que têm alguma tag `fresh` e alguma tag `promo`, não necessariamente no mesmo elemento.
+* `tags!=promo` e `tags=out=(a,b)` encontram as entidades sem nenhum elemento desses, não as que têm algum outro elemento.
+* `tags=null=` e `tags=notnull=` encontram as entidades cuja coleção está vazia ou não.
+* As coleções podem ser aninhadas, como em `fruits.tags==fresh`, e combinadas com associações, como em `fruits.farm.name==Sunny`, que recebem join dentro da subconsulta de cada comparação.
+
+Uma coleção de entidades ou de embeddables não pode ser comparada diretamente; compare uma propriedade dos seus elementos: `fruits.id==1` em vez de `fruits==1`.
+Seletores que passam por uma coleção não podem ser ordenados. Coleções do tipo mapa não são suportadas.
+
+=== Operadores
+
+[cols="1,1,2"]
+|===
+|RSQL |HQL |Exemplo
+
+|`==` |`=`, ou `like` se um valor `String` contém `+*+` |`name==Apple`, `name==*Apple*`
+|`!=` |`<>`, ou `not like` |`color!=RED`
+|`=gt=` ou `>` |`>` |`weight=gt=100`
+|`=ge=` ou `>=` |`>=` |`harvested>=2026-10-01`
+|`=lt=` ou `<` |`<` |`weight<100`
+|`=le=` ou `\<=` |`\<=` |`weight=le=100`
+|`=in=` |`in` |`color=in=(RED,GREEN)`
+|`=out=` |`not in` |`color=out=(RED)`
+|`=null=` |`is null` |`harvested=null=`
+|`=notnull=` |`is not null` |`harvested=notnull=`
+|===
+
+Use `;` (ou `and`) e `,` (ou `or`) para combinar condições, e parênteses para agrupá-las.
+
+=== Valores
+
+Os valores são convertidos para o tipo do campo da entidade: `String`, números, `BigDecimal`, `BigInteger`, `Boolean`, enums, `UUID`, `LocalDate`, `LocalDateTime`, `LocalTime`, `OffsetDateTime` e `Instant`.
+
+Em uma comparação de `String`, `+*+` corresponde a qualquer sequência de caracteres. Os outros caracteres, incluindo `%` e `_`, são comparados literalmente.
+As comparações, com ou sem `+*+`, seguem a collation da coluna no banco de dados: diferenciam maiúsculas de minúsculas no PostgreSQL, no Oracle e no H2, onde `name==*apple*` não encontra `Apple`, e não diferenciam com as collations padrão do MySQL e do SQL Server.
+
+Valores `Instant` precisam de um `Z` ou de um offset, como `2026-10-01T08:00:00Z`, e valores `OffsetDateTime` de um offset, como `2026-10-01T08:00:00-03:00`.
+Como um `OffsetDateTime` é comparado depende de como o Hibernate ORM o armazena: no PostgreSQL, a coluna padrão `timestamptz` compara o instante, então `2026-10-02T10:00:00-03:00` corresponde a `2026-10-02T13:00:00Z`, mas o offset original não é mantido.
+
+=== Segurança
+
+Os seletores são resolvidos no metamodelo do Hibernate ORM, então precisam ser atributos persistentes da entidade: campos transientes não podem ser filtrados.
+Os valores são sempre vinculados como parâmetros nomeados, então um filtro não consegue injetar HQL.
+
+Por padrão, qualquer atributo persistente pode ser filtrado, inclusive através de associações.
+Comparações como `passwordHash=gt=m` permitem que um cliente adivinhe um valor um caractere por vez a partir dos resultados, então não exponha atributos sensíveis.
+Anote-os com `@RsqlIgnore` para excluí-los de todos os filtros:
+
+[source,java]
+----
+@Entity
+public class Owner extends PanacheEntity {
+
+    public String name;
+
+    @RsqlIgnore
+    public String passwordHash;
+
+}
+----
+
+Para expor só algumas propriedades aos clientes de uma API, passe os seletores aceitos para `Rsql.toQuery`; eles valem para o filtro e para a ordenação:
+
+[source,java]
+----
+RsqlQuery query = Rsql.toQuery(filter, Fruit.class, Set.of("name", "color", "farm.name"));
+----
+
+Atributos ignorados e seletores não aceitos são rejeitados como propriedades desconhecidas, para que a existência deles não seja revelada.
+
+Os filtros têm limites, para que um cliente não consiga fazer o parser e o banco de dados trabalharem de forma arbitrariamente pesada.
+Um filtro que excede um limite lança uma `RsqlException`, como qualquer filtro inválido.
+Os limites são propriedades de runtime, mostradas aqui com os valores padrão:
+
+[source,properties]
+----
+# Tamanho máximo de um filtro, e de uma ordenação, em caracteres
+quarkus.rsql.max-filter-length=2048
+# Número máximo de comparações, como name==Apple, em um filtro
+quarkus.rsql.max-comparisons=64
+# Número máximo de valores de uma comparação =in= ou =out=
+quarkus.rsql.max-in-values=256
+# Profundidade máxima de aninhamento dos parênteses em um filtro, incluindo os de =in= e =out=
+quarkus.rsql.max-depth=32
+----
+
+=== Tratamento de erros
+
+Um filtro inválido, uma propriedade desconhecida ou um valor do tipo errado lança uma `RsqlException`.
+Quando o Quarkus REST (`quarkus-rest`) está presente, a extensão a reporta como uma resposta `400 Bad Request` com a mensagem em texto puro, por exemplo `Unknown property 'foo' for Fruit`.
+A mensagem é escrita para os clientes: nunca inclui a consulta gerada nem as propriedades ignoradas.
+
+Para responder de outra forma, desabilite o mapper embutido e mapeie a exceção você mesmo:
+
+[source,properties]
+----
+quarkus.rsql.map-exceptions=false
+----
+
+[source,java]
+----
+@ServerExceptionMapper
+Response invalidFilter(RsqlException ex) {
+    return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", ex.getMessage())).build();
+}
+----
+
+Sem o Quarkus REST, nada é registrado. O RESTEasy clássico (`quarkus-resteasy`) não é suportado.
+
+=== Modo nativo
+
+A extensão funciona em modo nativo sem nenhuma configuração extra: não é preciso registrar reflexão nem recursos.
+
+A versão 2.0.0 foi testada com o Quarkus 4.0 e o Mandrel para JDK 25 no PostgreSQL 17, executando os testes do https://github.com/matheuslealpa/quarkus-rsql-demo[projeto de demonstração] contra o executável nativo.
+A versão 1.1.0 foi testada da mesma forma com o Quarkus 3.40.
+Eles cobrem os parâmetros `RsqlFilter` e `RsqlSort`, caminhos por associações, embeddables e coleções, valores dos tipos `String`, `int`, `BigDecimal`, enums, `UUID`, `LocalDate`, `Instant` e `OffsetDateTime`, `@RsqlIgnore`, os seletores aceitos, os limites definidos em runtime e as respostas `400 Bad Request`.
+O modo nativo ainda não é testado no CI da extensão.
+
+=== Limitações atuais
+
+* Coleções do tipo mapa (atributos `Map<K, V>`) não podem ser usadas em um caminho.
+* As comparações não podem ignorar maiúsculas e minúsculas em bancos cuja collation as diferencia.
+* A ordenação não pode escolher onde ficam os valores nulos.

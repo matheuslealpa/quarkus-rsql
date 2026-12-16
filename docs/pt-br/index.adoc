@@ -250,7 +250,6 @@ A extensão funciona em modo nativo sem nenhuma configuração extra: não é pr
 A versão 2.0.0 foi testada com o Quarkus 4.0 e o Mandrel para JDK 25 no PostgreSQL 17, executando os testes do https://github.com/matheuslealpa/quarkus-rsql-demo[projeto de demonstração] contra o executável nativo.
 A versão 1.1.0 foi testada da mesma forma com o Quarkus 3.40.
 Eles cobrem os parâmetros `RsqlFilter` e `RsqlSort`, caminhos por associações, embeddables e coleções, valores dos tipos `String`, `int`, `BigDecimal`, enums, `UUID`, `LocalDate`, `Instant` e `OffsetDateTime`, `@RsqlIgnore`, os seletores aceitos, os limites definidos em runtime e as respostas `400 Bad Request`.
-O modo nativo ainda não é testado no CI da extensão.
 
 === Limitações atuais
 

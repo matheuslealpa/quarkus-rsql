@@ -62,8 +62,6 @@ Set `quarkus-rsql.version` to the version that matches your Quarkus version in t
 
 See the [documentation](https://matheuslealpa.github.io/quarkus-rsql/) for details, also available in [Portuguese](https://matheuslealpa.github.io/quarkus-rsql/pt-br/).
 
-> **Status:** preview. Native mode works and has been tested with the [demo project](https://github.com/matheuslealpa/quarkus-rsql-demo), but isn't tested in CI yet.
-
 ## Building
 
 ```shell

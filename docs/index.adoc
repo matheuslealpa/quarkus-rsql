@@ -248,7 +248,6 @@ The extension works in native mode without any extra configuration: no reflectio
 Version 2.0.0 has been tested with Quarkus 4.0 and Mandrel for JDK 25 on PostgreSQL 17, by running the tests of the https://github.com/matheuslealpa/quarkus-rsql-demo[demo project] against the native executable.
 Version 1.1.0 was tested the same way with Quarkus 3.40.
 They cover the `RsqlFilter` and `RsqlSort` parameters, paths through associations, embeddables and collections, values of type `String`, `int`, `BigDecimal`, enums, `UUID`, `LocalDate`, `Instant` and `OffsetDateTime`, `@RsqlIgnore`, the accepted selectors, the limits set at runtime and the `400 Bad Request` responses.
-Native mode isn't tested in the CI of the extension yet.
 
 === Current limitations
 
